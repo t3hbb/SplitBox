@@ -18,3 +18,4 @@ local.properties
 *.keystore
 *.jks
 keystore.properties
+splitbox-update.bundle
