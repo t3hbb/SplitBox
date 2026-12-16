@@ -111,7 +111,7 @@ A prebuilt one is also in [`apk/`](apk) if you'd rather just install it.
 
 ## Installing it
 
-1. Grab `Splitbox-v1.0.2.apk` from the [`apk/`](apk) folder (or build it yourself).
+1. Grab `Splitbox-v1.0.3.apk` from the [`apk/`](apk) folder (or build it yourself).
 2. Copy it to your phone and tap it.
 3. Allow "install unknown apps" when Android asks (once).
 4. Done. Zero adverts were shown, or harmed, in the making of this install.
@@ -130,7 +130,7 @@ A prebuilt one is also in [`apk/`](apk) if you'd rather just install it.
 
 - [ ] Properly test it on a real device (it *is* AI slop, after all).
 - [ ] Add screenshots.
-- [ ] Maybe read `.xapk`/`.apks` containers directly so you don't have to unzip.
+- [x] Read `.apks` / `.xapk` / `.apkm` containers directly (v1.0.3) — no unzipping first.
 - [ ] A privacy policy, for the poor soul who needs one (there's nothing to collect).
 
 ## License
