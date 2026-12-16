@@ -1,0 +1,20 @@
+# Gradle
+.gradle/
+build/
+app/build/
+
+# Local SDK path (machine-specific) — keep it out of git
+local.properties
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# Logs
+*.log
+
+# Signing — the keystore and its credentials never belong in git
+*.keystore
+*.jks
+keystore.properties

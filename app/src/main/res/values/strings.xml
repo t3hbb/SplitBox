@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Splitbox</string>
+    <string name="tab_install">Install</string>
+    <string name="tab_apps">Apps</string>
+    <string name="tab_about">About</string>
+
+    <string name="install_hero_title">Install anything</string>
+    <string name="install_hero_body">APKs, XAPKs, APKMs, APKS and full split bundles — every part goes in together, checked and installed in one tap.</string>
+    <string name="select_files">Select files</string>
+    <string name="install_tip">Tip: when a bundle has multiple parts, select the base APK and all of its splits at once.</string>
+
+    <string name="permission_title">One-time permission needed</string>
+    <string name="permission_body">Android wants you to allow Splitbox to install apps. It takes five seconds, once.</string>
+    <string name="grant_permission">Allow installs</string>
+    <string name="privacy_badge">No ads · No tracking · No accounts</string>
+
+    <string name="search_apps">Search apps</string>
+    <string name="no_apps">No apps match your search.</string>
+
+    <string name="review_title">Review &amp; install</string>
+    <string name="review_summary_ready">%1$d ready · %2$d with issues</string>
+    <string name="install_count">Install %d</string>
+    <string name="install_none">Nothing to install</string>
+    <string name="cancel">Cancel</string>
+    <string name="status_ready">Ready</string>
+    <string name="status_ready_warnings">Ready · %d warning(s)</string>
+    <string name="status_issues">%d issue(s)</string>
+
+    <string name="open">Open</string>
+    <string name="share_apks">Share APK(s)</string>
+    <string name="uninstall">Uninstall</string>
+    <string name="app_info">App info</string>
+    <string name="copy_package">Copy package name</string>
+    <string name="package_copied">Package name copied</string>
+
+    <string name="reading_files">Reading files…</string>
+    <string name="install_started">Installing %s…</string>
+    <string name="install_success">✓ %s installed</string>
+    <string name="install_failed">✗ %s — %s</string>
+    <string name="install_failed_generic">Install failed</string>
+    <string name="no_valid_files">No readable APK files were found in that selection.</string>
+
+    <string name="about_tagline">The split-APK installer with zero nags</string>
+    <string name="privacy_title">Private by design</string>
+    <string name="privacy_body">Splitbox ships with no INTERNET permission at all. No ad SDK, no analytics, no accounts, no telemetry. Your files never leave the device.</string>
+    <string name="appearance">Appearance</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="built_with">Material 3 with Material You — colours adapt to your wallpaper. Built on AndroidX and open-source libraries.</string>
+    <string name="footer">Splitbox keeps installing split APKs the way they should be: quietly.</string>
+    <string name="version_label">Version %s (%d)</string>
+</resources>
