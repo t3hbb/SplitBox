@@ -30,7 +30,11 @@ import java.util.concurrent.Executors;
 public class InstallFragment extends Fragment implements CompatSheet.OnInstallListener {
 
     private final Handler main = new Handler(Looper.getMainLooper());
-    private final List<ApkToolbox.ApkGroup> installedGroups = new ArrayList<>();
+    /** Static so an in-flight install survives fragment recreation (rotation). */
+    private static final List<ApkToolbox.ApkGroup> installedGroups = new ArrayList<>();
+    /** Shared, process-wide: copying big bundles off the main thread. */
+    private static final java.util.concurrent.Executor installExecutor =
+            Executors.newSingleThreadExecutor();
 
     private View permissionCard;
 
@@ -70,19 +74,18 @@ public class InstallFragment extends Fragment implements CompatSheet.OnInstallLi
         if (permissionCard != null && isAdded()) refreshPermission();
     }
 
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        // don't let the static receiver hold a destroyed fragment
+        InstallReceiver.setListener(null);
+        permissionCard = null;
+    }
+
     private boolean canRequestInstallPermission() {
-        android.content.pm.PackageManager pm = requireContext().getPackageManager();
-        try {
-            Object r = pm.getClass().getMethod("canRequestPackageInstages").invoke(pm);
-            return Boolean.TRUE.equals(r);
-        } catch (Throwable e) {
-            try {
-                Object r = pm.getClass().getMethod("canRequestPackageInstalls").invoke(pm);
-                return Boolean.TRUE.equals(r);
-            } catch (Throwable t) {
-                return true; // unknown framework naming — let the system decide
-            }
-        }
+        // canRequestPackageInstalls() exists since API 26, which is our minSdk —
+        // no reflection needed.
+        return requireContext().getPackageManager().canRequestPackageInstalls();
     }
 
     private void refreshPermission() {
@@ -150,21 +153,28 @@ public class InstallFragment extends Fragment implements CompatSheet.OnInstallLi
 
     private void startInstall(List<ApkToolbox.ApkGroup> groups) {
         Context ctx = requireContext().getApplicationContext();
-        int started = 0;
+        // Register the groups up-front (on the main thread) so the receiver can
+        // match a result even if the copy below is still running; drop any that
+        // fail to copy so stale entries can't confuse later result matching.
+        List<ApkToolbox.ApkGroup> toInstall = new ArrayList<>();
         for (ApkToolbox.ApkGroup g : groups) {
             if (g.hasError() || g.files.isEmpty()) continue;
-            try {
-                SplitInstaller.install(ctx, g);
-                installedGroups.add(g);
-                started++;
-            } catch (Throwable t) {
-                toast(getString(R.string.install_failed_generic) + ": "
-                        + (g.appLabel != null ? g.appLabel : ""));
+            toInstall.add(g);
+            installedGroups.add(g);
+        }
+        installExecutor.execute(() -> {
+            for (ApkToolbox.ApkGroup g : toInstall) {
+                try {
+                    SplitInstaller.install(ctx, g);
+                } catch (Throwable t) {
+                    main.post(() -> {
+                        installedGroups.remove(g);
+                        toast(getString(R.string.install_failed_generic) + ": "
+                                + (g.appLabel != null ? g.appLabel : ""));
+                    });
+                }
             }
-        }
-        if (started > 0 && installedGroups.size() == 1) {
-            // single install — snackbar when result arrives
-        }
+        });
     }
 
     private void onInstallResult(String pkg, int status, String message) {

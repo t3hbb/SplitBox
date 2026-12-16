@@ -169,7 +169,7 @@ public class AppsFragment extends Fragment {
                 v.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK);
                 AppSheet sheet = AppSheet.forApp(item.pkg, item.label,
                         item.version != null ? "Version " + item.version : item.pkg,
-                        item.icon, item.apks);
+                        item.apks);
                 sheet.show(getChildFragmentManager(), "app");
             });
         }

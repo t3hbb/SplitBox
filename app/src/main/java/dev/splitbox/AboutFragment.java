@@ -24,7 +24,8 @@ public class AboutFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View v, @Nullable Bundle savedInstanceState) {
         TextView version = v.findViewById(R.id.version);
-        version.setText(getString(R.string.version_label, "1.0.0", 1));
+        version.setText(getString(R.string.version_label,
+                BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE));
 
         RadioGroup group = v.findViewById(R.id.theme_group);
         String current = requireContext()

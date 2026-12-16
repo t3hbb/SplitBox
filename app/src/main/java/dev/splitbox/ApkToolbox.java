@@ -188,21 +188,31 @@ public final class ApkToolbox {
                                 + " — an older target; fine to install, but dated."));
             }
         }
-        String abi = detectAbi(g.files);
-        if (abi != null && !abi.isEmpty() && !hasAbiIssue) {
+        List<String> abis = detectAbis(g.files);
+        if (!abis.isEmpty() && !hasAbiIssue) {
             boolean ok = false;
-            for (String a : Build.SUPPORTED_ABIS) {
-                if (abi.replace('-', '_').equals(a.replace('-', '_'))) ok = true;
+            for (String a : abis) {
+                for (String s : Build.SUPPORTED_ABIS) {
+                    if (a.replace('-', '_').equals(s.replace('-', '_'))) ok = true;
+                }
             }
             if (!ok) {
                 g.issues.add(new Issue(LEVEL_ERROR,
-                        "Built for " + abi + " — this device supports "
+                        "Built for " + TextUtils.join(", ", abis)
+                                + " — this device supports "
                                 + TextUtils.join(", ", Build.SUPPORTED_ABIS) + "."));
             }
         }
     }
 
-    private static String detectAbi(List<File> files) {
+    /**
+     * Returns EVERY ABI present in the group, not just the first one: a
+     * universal APK carries lib/arm64-v8a and lib/armeabi-v7a side by side and
+     * zip order is arbitrary, so checking only the first entry used to reject
+     * perfectly installable APKs on arm64-only devices.
+     */
+    private static List<String> detectAbis(List<File> files) {
+        List<String> abis = new ArrayList<>();
         // 1) look inside the zips for lib/<abi>/ entries
         for (File f : files) {
             try (java.util.zip.ZipFile zf = new java.util.zip.ZipFile(f)) {
@@ -211,18 +221,22 @@ public final class ApkToolbox {
                     String n = en.nextElement().getName();
                     if (n.startsWith("lib/") && n.endsWith(".so")) {
                         String[] parts = n.split("/");
-                        if (parts.length >= 2 && !parts[1].isEmpty()) return parts[1];
+                        if (parts.length >= 2 && !parts[1].isEmpty()
+                                && !abis.contains(parts[1])) {
+                            abis.add(parts[1]);
+                        }
                     }
                 }
             } catch (Throwable ignored) { }
         }
+        if (!abis.isEmpty()) return abis;
         // 2) fall back to split filename hints (config.arm64_v8a.apk etc.)
         String[] known = { "arm64_v8a", "armeabi_v7a", "x86_64", "x86" };
         for (File f : files) {
-            String lower = f.getName().toLowerCase();
-            for (String a : known) if (lower.contains(a)) return a;
+            String lower = f.getName().toLowerCase(java.util.Locale.ROOT);
+            for (String a : known) if (lower.contains(a) && !abis.contains(a)) abis.add(a);
         }
-        return null;
+        return abis;
     }
 
     public static String formatSize(long bytes) {

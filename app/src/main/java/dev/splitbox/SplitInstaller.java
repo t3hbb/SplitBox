@@ -38,12 +38,22 @@ public final class SplitInstaller {
         try {
             for (File f : group.files) {
                 long len = f.length();
-                try (OutputStream os = session.openWrite(f.getName(), len, 0);
+                android.util.Log.i("SplitboxInstall",
+                        "session=" + sessionId + " file=" + f.getName() + " len=" + len);
+                // openWrite's second arg is NOT "how many bytes I will write":
+                // the system pre-fills a file of that length and positions the
+                // stream AFTER it, so passing the real size yielded
+                // [len zeros][our data] and the installer saw a broken zip
+                // ("missed a central dir sig"). The official pattern passes 0.
+                try (OutputStream os = session.openWrite(f.getName(), 0, 0);
                      InputStream is = new FileInputStream(f)) {
                     byte[] buf = new byte[1 << 16];
                     int n;
-                    while ((n = is.read(buf)) > 0) os.write(buf, 0, n);
+                    long written = 0;
+                    while ((n = is.read(buf)) > 0) { os.write(buf, 0, n); written += n; }
                     os.flush();
+                    android.util.Log.i("SplitboxInstall",
+                            "written=" + written + " expected=" + len);
                 }
             }
 
@@ -62,10 +72,11 @@ public final class SplitInstaller {
             }
             throw new RuntimeException(e);
         } finally {
-            try {
-                session.close();
-            } catch (Throwable ignored) {
-            }
+            // No session.close() here: commit() finalises the write and the
+            // session closes itself when the install finishes. Closing right
+            // after commit() is at best redundant (see the openWrite note
+            // above — this class of bug is why the staged bytes are asserted
+            // in logcat during development).
         }
     }
 }

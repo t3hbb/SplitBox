@@ -24,11 +24,27 @@ public class CompatSheet extends BottomSheetDialogFragment {
         void onInstallSelected(List<ApkToolbox.ApkGroup> groups);
     }
 
-    private static List<ApkToolbox.ApkGroup> pending;
+    /**
+     * Groups can't go in an arguments bundle (they hold Drawables and Files),
+     * so they live in a registry keyed by a UUID that IS stored in the
+     * arguments. The key survives rotation; the entry is only ever replaced by
+     * the next sheet opening (at most one sheet is visible at a time), so the
+     * map can't grow and a dead process just dismisses the sheet.
+     */
+    private static final java.util.Map<String, List<ApkToolbox.ApkGroup>> PENDING =
+            new java.util.HashMap<>();
+    private static final String ARG_KEY = "key";
+    private String pendingKey;
 
     public static CompatSheet newInstance(List<ApkToolbox.ApkGroup> groups) {
-        pending = groups;
-        return new CompatSheet();
+        CompatSheet s = new CompatSheet();
+        PENDING.clear(); // one sheet at a time; also bounds the registry
+        String key = java.util.UUID.randomUUID().toString();
+        PENDING.put(key, groups);
+        Bundle b = new Bundle();
+        b.putString(ARG_KEY, key);
+        s.setArguments(b);
+        return s;
     }
 
     private View rootView;
@@ -43,7 +59,9 @@ public class CompatSheet extends BottomSheetDialogFragment {
 
     @Override
     public void onViewCreated(@NonNull View v, @Nullable Bundle savedInstanceState) {
-        List<ApkToolbox.ApkGroup> groups = pending;
+        pendingKey = requireArguments().getString(ARG_KEY);
+        List<ApkToolbox.ApkGroup> groups =
+                pendingKey != null ? PENDING.get(pendingKey) : null;
         if (groups == null) {
             dismiss();
             return;
@@ -149,7 +167,10 @@ public class CompatSheet extends BottomSheetDialogFragment {
 
     @Override
     public void onDestroy() {
+        // NOTE: do not remove the PENDING entry here — on rotation the old
+        // instance is destroyed only AFTER the restored one has read the map,
+        // and removing would make a second rotation dismiss the sheet. The
+        // entry is replaced (and bounded) by the next newInstance() call.
         super.onDestroy();
-        pending = null;
     }
 }

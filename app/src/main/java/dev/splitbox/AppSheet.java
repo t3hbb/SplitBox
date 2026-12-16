@@ -4,7 +4,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.drawable.Drawable;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -27,20 +27,30 @@ import java.util.List;
 
 public class AppSheet extends BottomSheetDialogFragment {
 
+    private static final String ARG_PKG = "pkg";
+    private static final String ARG_LABEL = "label";
+    private static final String ARG_META = "meta";
+    private static final String ARG_APKS = "apks";
+
     private String pkg;
     private String label;
     private String metaLine;
-    private Drawable icon;
     private List<String> apkPaths = new ArrayList<>();
 
+    /**
+     * State travels in the fragment's arguments bundle so it survives
+     * rotation and process recreation; the icon is re-loaded from the
+     * PackageManager instead of being stashed on the fragment.
+     */
     public static AppSheet forApp(String pkg, String label, String metaLine,
-                                  Drawable icon, List<String> apkPaths) {
+                                  List<String> apkPaths) {
         AppSheet s = new AppSheet();
-        s.pkg = pkg;
-        s.label = label;
-        s.metaLine = metaLine;
-        s.icon = icon;
-        s.apkPaths = apkPaths;
+        Bundle b = new Bundle();
+        b.putString(ARG_PKG, pkg);
+        b.putString(ARG_LABEL, label);
+        b.putString(ARG_META, metaLine);
+        b.putStringArrayList(ARG_APKS, new ArrayList<>(apkPaths));
+        s.setArguments(b);
         return s;
     }
 
@@ -53,11 +63,25 @@ public class AppSheet extends BottomSheetDialogFragment {
 
     @Override
     public void onViewCreated(@NonNull View v, @Nullable Bundle savedInstanceState) {
+        Bundle b = requireArguments();
+        pkg = b.getString(ARG_PKG);
+        label = b.getString(ARG_LABEL);
+        metaLine = b.getString(ARG_META);
+        List<String> apks = b.getStringArrayList(ARG_APKS);
+        apkPaths = apks != null ? apks : new ArrayList<>();
+
         ImageView iconView = v.findViewById(R.id.icon);
         TextView name = v.findViewById(R.id.name);
         TextView meta = v.findViewById(R.id.meta);
 
-        if (icon != null) iconView.setImageDrawable(icon);
+        if (pkg != null) {
+            try {
+                PackageManager pm = requireContext().getPackageManager();
+                iconView.setImageDrawable(
+                        pm.getPackageInfo(pkg, 0).applicationInfo.loadIcon(pm));
+            } catch (Throwable ignored) {
+            }
+        }
         name.setText(label);
         meta.setText(metaLine);
 

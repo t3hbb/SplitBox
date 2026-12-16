@@ -66,6 +66,13 @@ public class MainActivity extends AppCompatActivity {
                 else show("about");
                 return true;
             });
+            // Re-selecting an already-selected item does not fire the
+            // listener, so after a rotation the tab would stay blank until
+            // the user taps a DIFFERENT item. Render it explicitly.
+            if (currentTag == null) {
+                show(id == R.id.nav_apps ? "apps"
+                        : id == R.id.nav_install ? "install" : "about");
+            }
         }
     }
 
