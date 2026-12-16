@@ -14,6 +14,13 @@ local.properties
 # Logs
 *.log
 
+# Scratch / test artifacts — work goes in ../splitbox-tmp, never in the repo
+probe*/
+decoy.*
+picker_*.png
+*.bundle
+screenshot*.png
+
 # Signing — the keystore and its credentials never belong in git
 *.keystore
 *.jks

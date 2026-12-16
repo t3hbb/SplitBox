@@ -8,6 +8,7 @@
     <string name="install_hero_title">Install anything</string>
     <string name="install_hero_body">APKs, XAPKs, APKMs, APKS and full split bundles — every part goes in together, checked and installed in one tap.</string>
     <string name="select_files">Select files</string>
+    <string name="show_all_files">Show all files</string>
     <string name="install_tip">Tip: when a bundle has multiple parts, select the base APK and all of its splits at once.</string>
 
     <string name="permission_title">One-time permission needed</string>
@@ -20,7 +21,10 @@
 
     <string name="review_title">Review &amp; install</string>
     <string name="review_summary_ready">%1$d ready · %2$d with issues</string>
-    <string name="install_count">Install %d</string>
+    <plurals name="install_count">
+        <item quantity="one">Install %d app</item>
+        <item quantity="other">Install %d apps</item>
+    </plurals>
     <string name="install_none">Nothing to install</string>
     <string name="cancel">Cancel</string>
     <string name="status_ready">Ready</string>

@@ -37,6 +37,7 @@ public class InstallFragment extends Fragment implements CompatSheet.OnInstallLi
             Executors.newSingleThreadExecutor();
 
     private View permissionCard;
+    private android.widget.CheckBox showAllFiles;
 
     private final ActivityResultLauncher<Intent> picker =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -65,6 +66,7 @@ public class InstallFragment extends Fragment implements CompatSheet.OnInstallLi
         permissionCard = v.findViewById(R.id.permission_card);
         v.findViewById(R.id.grant_button).setOnClickListener(x -> openInstallSettings());
         v.findViewById(R.id.select_button).setOnClickListener(x -> pickFiles());
+        showAllFiles = v.findViewById(R.id.show_all_files);
         InstallReceiver.setListener(this::onInstallResult);
     }
 
@@ -107,10 +109,29 @@ public class InstallFragment extends Fragment implements CompatSheet.OnInstallLi
     }
 
     private void pickFiles() {
-        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+        boolean all = showAllFiles.isChecked();
+        Intent i = new Intent(all
+                        ? Intent.ACTION_OPEN_DOCUMENT
+                        : Intent.ACTION_GET_CONTENT)
                 .addCategory(Intent.CATEGORY_OPENABLE)
                 .setType("*/*")
                 .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        if (!all) {
+            // Only files the system tags as packages/zips (apk, apkm, xapk,
+            // apks, splits, zips) - no photos/videos. "Show all files" opt-in
+            // below the button lifts this. Note: GET_CONTENT honours
+            // EXTRA_MIME_TYPES on all versions; OPEN_DOCUMENT ignores it on
+            // several, which is why the filtered mode uses GET_CONTENT.
+            i.putExtra(Intent.EXTRA_MIME_TYPES, new String[] {
+                    "application/vnd.android.package-archive",
+                    "application/zip",
+                    "application/x-zip-compressed",
+                    "application/x-apk",
+                    "application/x-apkm",
+                    "application/x-xapk",
+                    "application/octet-stream"
+            });
+        }
         try {
             picker.launch(i);
         } catch (ActivityNotFoundException e) {

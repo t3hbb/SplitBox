@@ -87,7 +87,8 @@ public class CompatSheet extends BottomSheetDialogFragment {
             installButton.setText(R.string.install_none);
             installButton.setEnabled(false);
         } else {
-            installButton.setText(getString(R.string.install_count, installable));
+            installButton.setText(getResources().getQuantityString(
+                    R.plurals.install_count, installable, installable));
             installButton.setOnClickListener(x -> {
                 if (getParentFragment() instanceof OnInstallListener) {
                     ((OnInstallListener) getParentFragment()).onInstallSelected(groups);
